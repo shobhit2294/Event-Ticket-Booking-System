@@ -4,10 +4,6 @@ Gather is a full-stack event discovery and ticket booking app built for the Incu
 
 The backend is an Express REST API written in TypeScript. It stores users, events, and bookings in a persistent SQLite database. The frontend is a responsive React single-page app styled with Tailwind CSS and a small set of custom design styles.
 
-## Screenshots
-
-Screenshots for the discover page and organizer studio are not included in this checkout.
-
 ## Features
 
 ### Attendees
@@ -229,9 +225,11 @@ Event creation and update use `eventCode`, `name`, `venue`, `category`, `startsA
 
 ## My AI Usage
 
-I used OpenAI Codex (ChatGPT) during this assessment to read the requirements, plan the module boundaries and API behaviors, review the backend and frontend, diagnose build issues, and prepare this documentation. I checked the requirements against the API and UI, then used the existing backend suite and production builds to review the implementation. The current run passed all 19 backend tests and both backend and frontend builds.
+I used OpenAI Codex (ChatGPT) while building this project. I asked it to help me understand the assessment, plan the API and database structure, review the event and booking rules, improve the React screens, find code issues, and write parts of this README.
 
-AI sped up code review and implementation, while I still needed to check edge cases such as overselling, price snapshots, cancellation ownership, and seat restoration. The exact, unedited AI chat exports required by the assessment are not included in this checkout. Add every exported session under `prompts/` before submission; a summary is not a substitute.
+AI helped me work faster, especially when checking seat availability, booking cancellation, and admin access. I reviewed the suggestions, ran the backend test suite (19 tests) and both production builds, and used the results to make improvements. This taught me to use AI as a helper while still checking the code and its behavior myself.
+
+The assessment requires the complete, unedited AI chat history. Those exports are not in this repository yet; I need to add every session under `prompts/` before submitting.
 
 ## Assessment context
 
