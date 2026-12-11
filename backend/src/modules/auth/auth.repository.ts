@@ -32,7 +32,7 @@ export class AuthRepository {
     return this.findById(id)!;
   }
 
-  setRole(email: string, role: UserRole): void {
-    this.database.prepare('UPDATE users SET role = ? WHERE email = ?').run(role, email);
+  setAdminCredentials(email: string, passwordHash: string): void {
+    this.database.prepare("UPDATE users SET role = 'admin', password_hash = ? WHERE email = ?").run(passwordHash, email);
   }
 }

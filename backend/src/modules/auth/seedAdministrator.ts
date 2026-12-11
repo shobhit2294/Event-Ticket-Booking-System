@@ -9,13 +9,13 @@ export async function seedAdministratorFromEnvironment(database: SqliteDatabase)
   if (password.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters long.');
 
   const repository = new AuthRepository(database);
+  const passwordHash = await bcrypt.hash(password, 10);
   const existing = repository.findByEmail(email);
   if (existing) {
-    repository.setRole(email, 'admin');
+    repository.setAdminCredentials(email, passwordHash);
     return;
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
   repository.createUser({ name: 'Event Administrator', email, passwordHash, role: 'admin' });
   console.log(`Created administrator account for ${email}.`);
 }

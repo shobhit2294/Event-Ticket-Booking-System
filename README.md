@@ -75,7 +75,7 @@ In PowerShell:
 Copy-Item backend/.env.example backend/.env
 ```
 
-Edit `backend/.env` and set `JWT_SECRET` to a private random value with at least 32 characters. To enable the organizer studio, also set both `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server creates the first admin on startup, or promotes an existing account with that email. Use a password of at least 12 characters. Do not commit `.env`.
+Edit `backend/.env` and set `JWT_SECRET` to a private random value with at least 32 characters. To enable the organizer studio, also set both `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server creates the first admin on startup, or updates the password and promotes an existing account with that email. Use a password of at least 12 characters. Do not commit `.env`.
 
 Then start the API:
 
@@ -128,7 +128,7 @@ npm run build
 
 | Check | Result |
 | --- | --- |
-| Backend unit and integration tests | 14 passed, 0 failed |
+| Backend unit and integration tests | 16 passed, 0 failed |
 | Backend TypeScript compile and migration copy | Passed |
 | Frontend TypeScript and Vite production build | Passed |
 
