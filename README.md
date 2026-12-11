@@ -225,12 +225,7 @@ Event creation and update use `eventCode`, `name`, `venue`, `category`, `startsA
 
 ## My AI Usage
 
-I used OpenAI Codex (ChatGPT) while building this project. I asked it to help me understand the assessment, plan the API and database structure, review the event and booking rules, improve the React screens, find code issues, and write parts of this README.
+I used OpenAI Codex (ChatGPT) during this assessment to read the requirements, plan the module boundaries and API behaviors, review the backend and frontend, diagnose build issues, and prepare this documentation. I checked the requirements against the API and UI, then used the existing backend suite and production builds to review the implementation. The current run passed all 19 backend tests and both backend and frontend builds.
 
-AI helped me work faster, especially when checking seat availability, booking cancellation, and admin access. I reviewed the suggestions, ran the backend test suite (19 tests) and both production builds, and used the results to make improvements. This taught me to use AI as a helper while still checking the code and its behavior myself.
+AI sped up code review and implementation, while I still needed to check edge cases such as overselling, price snapshots, cancellation ownership, and seat restoration. The exact, unedited AI chat exports required by the assessment are not included in this checkout. Add every exported session under `prompts/` before submission; a summary is not a substitute.
 
-The assessment requires the complete, unedited AI chat history. Those exports are not in this repository yet; I need to add every session under `prompts/` before submitting.
-
-## Assessment context
-
-The assessment PDF was checked against the current code. The feature implementation and test/build checks pass, but screenshots and exact AI chat exports are still missing from this checkout. The visible Git history also lacks the required AI co-author trailers and does not prove a complete TDD sequence. Confirm that this is a fresh repository and that its first commit followed receipt of the assessment before submitting.
