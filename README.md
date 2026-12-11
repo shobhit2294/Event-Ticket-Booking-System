@@ -13,7 +13,7 @@ Screenshots for the discover page and organizer studio are not included in this 
 ### Attendees
 
 - Register and sign in with an email and password. Passwords are stored as bcrypt hashes, authenticated routes use 30-day JWTs, and users receive email notifications after registration, booking, and cancellation when SMTP is configured.
-- Keep an email address saved on the device and stay signed in across visits.
+- Stay signed in across visits; sign out clears the saved email from the next sign-in form.
 - Browse upcoming concerts, conferences, sports, theatre, and other events.
 - Search by event name, venue, or event code. Filter by category, date range, and ticket price.
 - Book one or more tickets while seats are available. Inventory is reduced in a SQLite transaction, and each booking keeps the ticket price charged at the time of booking.

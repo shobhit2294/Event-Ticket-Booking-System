@@ -6,7 +6,7 @@ interface AuthState {
   token: string | null;
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<boolean>;
+  register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -31,23 +31,23 @@ function readSession(): StoredSession | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<StoredSession | null>(readSession);
 
-  async function acceptSession(path: '/auth/login' | '/auth/register', body: Record<string, string>): Promise<boolean> {
+  async function acceptSession(path: '/auth/login' | '/auth/register', body: Record<string, string>): Promise<void> {
     const next = await api<StoredSession & { registrationNotificationSent?: boolean }>(path, { method: 'POST', body });
-    const { registrationNotificationSent, ...storedSession } = next;
+    const storedSession = { token: next.token, user: next.user };
     localStorage.setItem('gather-session', JSON.stringify(storedSession));
     setSession(storedSession);
-    return registrationNotificationSent ?? false;
   }
 
   function logout() {
     localStorage.removeItem('gather-session');
+    localStorage.removeItem('gather-remembered-email');
     setSession(null);
   }
 
   const value = useMemo<AuthState>(() => ({
     token: session?.token ?? null,
     user: session?.user ?? null,
-    login: async (email, password) => { await acceptSession('/auth/login', { email, password }); },
+    login: (email, password) => acceptSession('/auth/login', { email, password }),
     register: (name, email, password) => acceptSession('/auth/register', { name, email, password }),
     logout,
   }), [session]);
