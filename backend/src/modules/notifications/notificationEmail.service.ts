@@ -4,7 +4,7 @@ import type { Booking } from '../bookings/booking.types.js';
 import type { EventItem } from '../events/event.types.js';
 
 export interface EmailNotificationService {
-  sendRegistrationConfirmation(user: { name: string; email: string }): Promise<boolean>;
+  sendRegistrationNotification(user: { name: string; email: string }): Promise<boolean>;
   sendBookingConfirmation(user: { name: string; email: string }, booking: Booking): Promise<boolean>;
   sendBookingCancellation(user: { name: string; email: string }, booking: Booking): Promise<boolean>;
   sendHalfSoldAlert(event: EventItem): Promise<boolean>;
@@ -38,12 +38,12 @@ export class SmtpEmailNotificationService implements EmailNotificationService {
     }
   }
 
-  sendRegistrationConfirmation(user: { name: string; email: string }): Promise<boolean> {
+  sendRegistrationNotification(user: { name: string; email: string }): Promise<boolean> {
     return this.send(
       user.email,
-      'Welcome to Gather — your account is ready',
-      `Hi ${user.name},\n\nYour Gather account is ready. Sign in to discover events and book tickets.\n\nSee you there,\nGather`,
-      `<p>Hi ${escapeHtml(user.name)},</p><p>Your Gather account is ready. Sign in to discover events and book tickets.</p><p>See you there,<br>Gather</p>`,
+      'Welcome to Gather! Your account is ready',
+      `Hi ${user.name},\n\nWelcome to Gather! We're happy you're here. Your account is ready, so you can explore upcoming events and book tickets whenever you find something you love.\n\nWe hope you have a great time with us!\n\nThe Gather team`,
+      `<p>Hi ${escapeHtml(user.name)},</p><p>Welcome to Gather! We're happy you're here. Your account is ready, so you can explore upcoming events and book tickets whenever you find something you love.</p><p>We hope you have a great time with us!</p><p>The Gather team</p>`,
     );
   }
 

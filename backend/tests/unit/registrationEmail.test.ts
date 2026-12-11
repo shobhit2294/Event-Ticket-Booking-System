@@ -5,7 +5,7 @@ describe('SmtpEmailNotificationService', () => {
   it('reports that notifications were not sent when SMTP is not configured', async () => {
     const sender = new SmtpEmailNotificationService({});
 
-    await expect(sender.sendRegistrationConfirmation({ name: 'Avery Chen', email: 'avery@example.com' }))
+    await expect(sender.sendRegistrationNotification({ name: 'Avery Chen', email: 'avery@example.com' }))
       .resolves.toBe(false);
     await expect(sender.sendBookingConfirmation({ name: 'Avery Chen', email: 'avery@example.com' }, {
       id: 'booking-id', userId: 'user-id', eventId: 'event-id', eventCode: 'LIVE-2027', eventName: 'Live 2027',

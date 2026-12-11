@@ -52,8 +52,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         setPassword('');
         setEmailSent(sent);
         setNotice(sent
-          ? `Confirmation email sent to ${email.trim()}.`
-          : 'Your account is ready, but the welcome email could not be sent. Check SMTP settings in backend/.env.');
+          ? `Registration notification sent to ${email.trim()}.`
+          : 'Your account is ready, but the registration notification email could not be sent. Check SMTP settings in backend/.env.');
         setName('');
         setMode('login');
         return;

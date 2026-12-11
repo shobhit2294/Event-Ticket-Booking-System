@@ -28,14 +28,14 @@ export class AuthService {
                 throw new HttpError(409, 'An account with this email already exists.');
             throw error;
         }
-        let confirmationEmailSent = false;
+        let registrationNotificationSent = false;
         try {
-            confirmationEmailSent = await this.notifications.sendRegistrationConfirmation(user);
+            registrationNotificationSent = await this.notifications.sendRegistrationNotification(user);
         }
         catch {
-            console.error('Registration confirmation email could not be sent. Check SMTP settings.');
+            console.error('Registration notification could not be sent. Check SMTP settings.');
         }
-        return { ...this.createAuthResult(user), confirmationEmailSent };
+        return { ...this.createAuthResult(user), registrationNotificationSent };
     }
     async login(input) {
         const email = input.email.trim().toLowerCase();

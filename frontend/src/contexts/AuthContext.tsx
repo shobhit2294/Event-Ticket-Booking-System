@@ -32,11 +32,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<StoredSession | null>(readSession);
 
   async function acceptSession(path: '/auth/login' | '/auth/register', body: Record<string, string>): Promise<boolean> {
-    const next = await api<StoredSession & { confirmationEmailSent?: boolean }>(path, { method: 'POST', body });
-    const { confirmationEmailSent, ...storedSession } = next;
+    const next = await api<StoredSession & { registrationNotificationSent?: boolean }>(path, { method: 'POST', body });
+    const { registrationNotificationSent, ...storedSession } = next;
     localStorage.setItem('gather-session', JSON.stringify(storedSession));
     setSession(storedSession);
-    return confirmationEmailSent ?? false;
+    return registrationNotificationSent ?? false;
   }
 
   function logout() {

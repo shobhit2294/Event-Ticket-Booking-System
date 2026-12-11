@@ -24,7 +24,7 @@ describe('Event Ticket Booking API', () => {
       jwtSecret: TEST_SECRET,
       seedDemoEvents: false,
       emailNotifications: {
-        sendRegistrationConfirmation: async () => true,
+        sendRegistrationNotification: async () => true,
         sendBookingConfirmation: async () => { bookingNotificationCount += 1; return true; },
         sendBookingCancellation: async () => { cancellationNotificationCount += 1; return true; },
         sendHalfSoldAlert: async () => { halfSoldAlertCount += 1; return true; },
@@ -83,15 +83,15 @@ describe('Event Ticket Booking API', () => {
     expect(response.status).toBe(201);
     expect(response.body.token).toEqual(expect.any(String));
     expect(response.body.user).toMatchObject({ email: 'avery@example.com', role: 'user' });
-    expect(response.body.confirmationEmailSent).toBe(true);
+    expect(response.body.registrationNotificationSent).toBe(true);
   });
 
-  it('keeps registration successful when confirmation email delivery is unavailable', async () => {
+  it('keeps registration successful when its notification email delivery is unavailable', async () => {
     app = createApp(db, {
       jwtSecret: TEST_SECRET,
       seedDemoEvents: false,
       emailNotifications: {
-        sendRegistrationConfirmation: async () => false,
+        sendRegistrationNotification: async () => false,
         sendBookingConfirmation: async () => false,
         sendBookingCancellation: async () => false,
         sendHalfSoldAlert: async () => false,
@@ -105,7 +105,7 @@ describe('Event Ticket Booking API', () => {
     });
 
     expect(response.status).toBe(201);
-    expect(response.body.confirmationEmailSent).toBe(false);
+    expect(response.body.registrationNotificationSent).toBe(false);
     expect(response.body.user).toMatchObject({ email: 'avery@example.com', role: 'user' });
   });
 

@@ -19,5 +19,5 @@ export interface AuthResult {
     user: User;
 }
 export interface RegistrationResult extends AuthResult {
-    confirmationEmailSent: boolean;
+    registrationNotificationSent: boolean;
 }
