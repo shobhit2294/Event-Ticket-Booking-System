@@ -45,7 +45,8 @@ export function BookingsPage({ token, onExplore }: BookingsPageProps) {
     }
   }
 
-  const upcoming = bookings.filter((booking) => booking.status === 'confirmed' && new Date(booking.startsAt).getTime() > Date.now());
+  const now = Date.now();
+  const upcoming = bookings.filter((booking) => booking.status === 'confirmed' && new Date(booking.startsAt).getTime() > now);
   const past = bookings.filter((booking) => !upcoming.includes(booking));
 
   return (
@@ -71,7 +72,7 @@ export function BookingsPage({ token, onExplore }: BookingsPageProps) {
           ))}</div>
         </section>}
 
-        {past.length > 0 && <section className="booking-list-section past-section"><div className="booking-section-heading"><h2>Before now</h2><span>{past.length} {past.length === 1 ? 'ticket' : 'tickets'}</span></div>
+        {past.length > 0 && <section className="booking-list-section past-section"><div className="booking-section-heading"><h2>Past or cancelled</h2><span>{past.length} {past.length === 1 ? 'ticket' : 'tickets'}</span></div>
           <div className="past-bookings">{past.map((booking) => <article className="past-booking" key={booking.id}><div className={booking.status === 'cancelled' ? 'past-icon is-cancelled' : 'past-icon'}><TicketCheck size={18} /></div><div className="past-copy"><h3>{booking.eventName}</h3><span>{formatDate(booking.startsAt)} · {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span></div><span className={booking.status === 'cancelled' ? 'past-status is-cancelled' : 'past-status'}>{booking.status}</span></article>)}</div>
         </section>}
       </div>}

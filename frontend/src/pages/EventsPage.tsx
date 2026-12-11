@@ -16,6 +16,7 @@ const categories: { value: EventCategory | 'all'; label: string }[] = [
   { value: 'conference', label: 'Ideas & culture' },
   { value: 'sports', label: 'Sports' },
   { value: 'theatre', label: 'Theatre' },
+  { value: 'other', label: 'Other' },
 ];
 
 export function EventsPage({ token, onRequireAuth, onOpenEvent }: EventsPageProps) {

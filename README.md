@@ -33,6 +33,73 @@ Screenshots for the discover page and organizer studio are not included in this 
 - Tests: Vitest, Supertest, and an isolated in-memory SQLite database per integration test.
 - Local containers: Docker Compose with a named persistent volume for SQLite data.
 
+## High-level design and flows
+
+The React app sends JSON requests to the Express API. Authentication middleware checks JWTs on protected routes, and Zod validates request bodies. Services enforce event and booking rules; repositories read and write the persistent SQLite database. Booking and cancellation changes are transactional. The notification service sends SMTP email when configured, while booking itself remains successful if email delivery is unavailable.
+
+The diagrams are collapsible so you can expand only the view you want.
+
+<details>
+<summary>High-level architecture</summary>
+
+```mermaid
+flowchart LR
+  subgraph Browser[Browser]
+    SPA[React single-page app<br/>Discover · Sign in · My Bookings · Admin]
+  end
+
+  subgraph API[Node.js and Express API]
+    Routes[REST routes]
+    Security[JWT authentication<br/>Zod validation]
+    Services[Auth · Event · Booking services]
+    Repositories[Repositories]
+    Notifications[SMTP notification service]
+    Routes --> Security --> Services --> Repositories
+    Services --> Notifications
+  end
+
+  Database[(SQLite database<br/>Users · Events · Bookings · Migrations)]
+  SMTP[SMTP provider]
+
+  SPA -->|JSON over HTTP; JWT on protected requests| Routes
+  Repositories -->|Persistent reads and writes| Database
+  Notifications -->|Welcome, booking, cancellation,<br/>and 50% sold alerts| SMTP
+```
+
+</details>
+
+<details>
+<summary>Attendee and organizer flows</summary>
+
+```mermaid
+flowchart TD
+  Visitor[Visitor] --> Auth[Register or log in]
+  Auth --> Session[Validate credentials; issue JWT]
+  Auth -->|Registration| Welcome[Send welcome notification when SMTP is configured]
+  Session --> Discover[Browse and search upcoming events]
+  Discover --> Choose[Choose ticket quantity]
+  Choose --> Check{Valid quantity, future event,<br/>and enough seats?}
+  Check -->|No| Error[Return a clear error;<br/>keep inventory unchanged]
+  Check -->|Yes| Book[Transaction: reduce seats<br/>and save confirmed booking]
+  Book --> BookingNotice[Send booking notification when SMTP is configured]
+  Book --> MyBookings[View My Bookings]
+  MyBookings --> CancelCheck{Booking owner, confirmed,<br/>and event not started?}
+  CancelCheck -->|No| CancelError[Reject cancellation]
+  CancelCheck -->|Yes| Cancel[Transaction: mark cancelled<br/>and return seats]
+  Cancel --> CancelNotice[Send cancellation notification when SMTP is configured]
+
+  Organizer[Organizer] --> AdminLogin[Log in with designated admin account]
+  AdminLogin --> AdminCheck{Valid JWT and admin role?}
+  AdminCheck -->|No| Forbidden[Reject admin request]
+  AdminCheck -->|Yes| Studio[Create, update, or delete events;<br/>add seats]
+  Studio --> Track[Track sold tickets,<br/>capacity, and availability]
+  Book --> Track
+  Track --> Threshold{First reaches 50% sold?}
+  Threshold -->|Yes| AdminNotice[Send admin email alert when SMTP is configured]
+```
+
+</details>
+
 ## Project structure
 
 ```text
@@ -42,7 +109,7 @@ Screenshots for the discover page and organizer studio are not included in this 
 │   │   ├── app.ts
 │   │   ├── server.ts
 │   │   ├── config/database.ts
-│   │   ├── db/migrations/001_initial.sql
+│   │   ├── db/migrations/001_initial.sql, 002_event_sales_tracking.sql
 │   │   ├── modules/
 │   │   │   ├── auth/
 │   │   │   ├── events/
@@ -135,7 +202,7 @@ npm run build
 | Backend TypeScript compile and migration copy | Passed |
 | Frontend TypeScript and Vite production build | Passed |
 
-The visible Git history in this checkout contains only the `Initial commit`; the test-first and implementation commit sequence and their AI co-author trailers are not present here.
+The visible Git history in this checkout contains eight commits. It does not include AI co-author trailers or show a complete red-green-refactor sequence, so those process requirements are not evidenced by this history.
 
 ## API reference
 
@@ -162,10 +229,10 @@ Event creation and update use `eventCode`, `name`, `venue`, `category`, `startsA
 
 ## My AI Usage
 
-I used OpenAI Codex (ChatGPT) during this assessment to read the requirements, plan the module boundaries and API behaviors, draft the test cases, implement the backend and frontend, diagnose build issues, and prepare this documentation. The backend tests were written before the API implementation. I used their red result to confirm the missing behavior, then implemented the API and repeated the suite until it passed.
+I used OpenAI Codex (ChatGPT) during this assessment to read the requirements, plan the module boundaries and API behaviors, review the backend and frontend, diagnose build issues, and prepare this documentation. I checked the requirements against the API and UI, then used the existing backend suite and production builds to review the implementation. The current run passed all 19 backend tests and both backend and frontend builds.
 
-AI sped up the initial project structure and let me spend more time checking business rules such as overselling, price snapshots, cancellation ownership, and seat restoration. Generated code still needed review: I ran the backend tests and both production builds, fixed issues reported by those checks, and kept secrets and real payment processing out of the repository. Assessment chat records are not included in this checkout.
+AI sped up code review and implementation, while I still needed to check edge cases such as overselling, price snapshots, cancellation ownership, and seat restoration. The exact, unedited AI chat exports required by the assessment are not included in this checkout. Add every exported session under `prompts/` before submission; a summary is not a substitute.
 
 ## Assessment context
 
-The original assessment PDF is supplied outside this repository. The related conversation link and textual session copy are not included in this checkout, so the original rubric could not be checked line by line here.
+The assessment PDF was checked against the current code. The feature implementation and test/build checks pass, but screenshots and exact AI chat exports are still missing from this checkout. The visible Git history also lacks the required AI co-author trailers and does not prove a complete TDD sequence. Confirm that this is a fresh repository and that its first commit followed receipt of the assessment before submitting.

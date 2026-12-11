@@ -15,7 +15,7 @@ export function BookingModal({ event, token, onClose, onBooked }: BookingModalPr
   const [tickets, setTickets] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const maxTickets = Math.min(10, event.seatsAvailable);
+  const maxTickets = event.seatsAvailable;
 
   async function confirmBooking() {
     setBusy(true);
