@@ -1,0 +1,128 @@
+import { randomUUID } from 'node:crypto';
+import { HttpError } from '../../shared/errors.js';
+import { fromCents } from '../../shared/money.js';
+function toEvent(row) {
+    return {
+        id: row.id,
+        eventCode: row.event_code,
+        name: row.name,
+        venue: row.venue,
+        category: row.category,
+        startsAt: row.starts_at,
+        ticketPrice: fromCents(row.ticket_price_cents),
+        ticketPriceCents: row.ticket_price_cents,
+        seatsAvailable: row.seats_available,
+        createdAt: row.created_at,
+    };
+}
+export class EventRepository {
+    database;
+    constructor(database) {
+        this.database = database;
+    }
+    findById(id) {
+        const row = this.database.prepare('SELECT * FROM events WHERE id = ?').get(id);
+        return row ? toEvent(row) : undefined;
+    }
+    listUpcoming(search = {}, now = new Date().toISOString()) {
+        const conditions = ['starts_at > ?'];
+        const values = [now];
+        if (search.q) {
+            conditions.push('(name LIKE ? COLLATE NOCASE OR venue LIKE ? COLLATE NOCASE OR event_code LIKE ? COLLATE NOCASE)');
+            const match = `%${escapeLike(search.q)}%`;
+            values.push(match, match, match);
+        }
+        if (search.name) {
+            conditions.push('name LIKE ? COLLATE NOCASE');
+            values.push(`%${escapeLike(search.name)}%`);
+        }
+        if (search.venue) {
+            conditions.push('venue LIKE ? COLLATE NOCASE');
+            values.push(`%${escapeLike(search.venue)}%`);
+        }
+        if (search.category) {
+            conditions.push('category = ?');
+            values.push(search.category);
+        }
+        if (search.from) {
+            conditions.push('starts_at >= ?');
+            values.push(`${search.from}T00:00:00.000Z`);
+        }
+        if (search.to) {
+            conditions.push('starts_at <= ?');
+            values.push(`${search.to}T23:59:59.999Z`);
+        }
+        if (search.minPrice !== undefined) {
+            conditions.push('ticket_price_cents >= ?');
+            values.push(Math.round(search.minPrice * 100));
+        }
+        if (search.maxPrice !== undefined) {
+            conditions.push('ticket_price_cents <= ?');
+            values.push(Math.round(search.maxPrice * 100));
+        }
+        const rows = this.database.prepare(`SELECT * FROM events WHERE ${conditions.join(' AND ')} ORDER BY starts_at ASC`).all(...values);
+        return rows.map(toEvent);
+    }
+    create(input) {
+        const id = randomUUID();
+        try {
+            this.database.prepare(`INSERT INTO events (id, event_code, name, venue, category, starts_at, ticket_price_cents, seats_available)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(id, input.eventCode, input.name, input.venue, input.category, new Date(input.startsAt).toISOString(), input.ticketPriceCents, input.seatsAvailable);
+        }
+        catch (error) {
+            if (isUniqueConstraint(error))
+                throw new HttpError(409, 'An event with this event code already exists.', 'DUPLICATE_EVENT_CODE');
+            throw error;
+        }
+        return this.findById(id);
+    }
+    update(id, input) {
+        try {
+            const result = this.database.prepare(`UPDATE events SET event_code = ?, name = ?, venue = ?, category = ?, starts_at = ?,
+         ticket_price_cents = ?, seats_available = ? WHERE id = ?`).run(input.eventCode, input.name, input.venue, input.category, new Date(input.startsAt).toISOString(), input.ticketPriceCents, input.seatsAvailable, id);
+            if (result.changes === 0)
+                throw new HttpError(404, 'Event not found.');
+        }
+        catch (error) {
+            if (isUniqueConstraint(error))
+                throw new HttpError(409, 'An event with this event code already exists.', 'DUPLICATE_EVENT_CODE');
+            throw error;
+        }
+        return this.findById(id);
+    }
+    delete(id) {
+        try {
+            const result = this.database.prepare('DELETE FROM events WHERE id = ?').run(id);
+            if (result.changes === 0)
+                throw new HttpError(404, 'Event not found.');
+        }
+        catch (error) {
+            if (error instanceof HttpError)
+                throw error;
+            if (error instanceof Error && 'code' in error && String(error.code).includes('CONSTRAINT_FOREIGNKEY')) {
+                throw new HttpError(409, 'Events with booking history cannot be deleted.');
+            }
+            throw error;
+        }
+    }
+    addSeats(id, seats) {
+        const result = this.database.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(seats, id);
+        if (result.changes === 0)
+            throw new HttpError(404, 'Event not found.');
+        return this.findById(id);
+    }
+    decrementSeats(id, tickets, now) {
+        const result = this.database.prepare('UPDATE events SET seats_available = seats_available - ? WHERE id = ? AND seats_available >= ? AND starts_at > ?').run(tickets, id, tickets, now);
+        return result.changes === 1;
+    }
+    incrementSeats(id, tickets) {
+        this.database.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(tickets, id);
+    }
+}
+function escapeLike(value) {
+    return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+function isUniqueConstraint(error) {
+    return error instanceof Error && 'code' in error && String(error.code).includes('CONSTRAINT_UNIQUE');
+}
+//# sourceMappingURL=event.repository.js.map
