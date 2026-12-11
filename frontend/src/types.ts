@@ -20,6 +20,8 @@ export interface EventItem {
   ticketPrice: number;
   ticketPriceCents: number;
   seatsAvailable: number;
+  totalSeats: number;
+  ticketsSold: number;
   createdAt: string;
 }
 

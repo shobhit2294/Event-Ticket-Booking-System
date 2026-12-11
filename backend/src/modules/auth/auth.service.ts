@@ -2,25 +2,38 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { HttpError } from '../../shared/errors.js';
 import { AuthRepository } from './auth.repository.js';
-import type { AuthResult, User, UserRole } from './auth.types.js';
+import type { AuthResult, RegistrationResult, User, UserRole } from './auth.types.js';
+import { SmtpEmailNotificationService, type EmailNotificationService } from '../notifications/notificationEmail.service.js';
 
 export class AuthService {
-  constructor(private readonly repository: AuthRepository, private readonly jwtSecret: string) {}
+  constructor(
+    private readonly repository: AuthRepository,
+    private readonly jwtSecret: string,
+    private readonly notifications: EmailNotificationService = new SmtpEmailNotificationService(),
+  ) {}
 
-  async register(input: { name: string; email: string; password: string }): Promise<AuthResult> {
+  async register(input: { name: string; email: string; password: string }): Promise<RegistrationResult> {
     const name = input.name.trim();
     const email = input.email.trim().toLowerCase();
     if (name.length < 2) throw new HttpError(400, 'Name must be at least 2 characters long.');
     if (this.repository.findByEmail(email)) throw new HttpError(409, 'An account with this email already exists.');
 
     const passwordHash = await bcrypt.hash(input.password, 10);
+    let user: User;
     try {
-      const user = this.repository.createUser({ name, email, passwordHash });
-      return this.createAuthResult(user);
+      user = this.repository.createUser({ name, email, passwordHash });
     } catch (error) {
       if (isUniqueConstraint(error)) throw new HttpError(409, 'An account with this email already exists.');
       throw error;
     }
+
+    let confirmationEmailSent = false;
+    try {
+      confirmationEmailSent = await this.notifications.sendRegistrationConfirmation(user);
+    } catch {
+      console.error('Registration confirmation email could not be sent. Check SMTP settings.');
+    }
+    return { ...this.createAuthResult(user), confirmationEmailSent };
   }
 
   async login(input: { email: string; password: string }): Promise<AuthResult> {
@@ -48,7 +61,7 @@ export class AuthService {
   }
 
   private createAuthResult(user: User): AuthResult {
-    const token = jwt.sign({}, this.jwtSecret, { subject: user.id, expiresIn: '8h' });
+    const token = jwt.sign({}, this.jwtSecret, { subject: user.id, expiresIn: '30d' });
     return { token, user };
   }
 }

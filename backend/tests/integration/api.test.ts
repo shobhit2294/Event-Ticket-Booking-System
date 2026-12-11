@@ -11,10 +11,25 @@ const inFuture = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1
 describe('Event Ticket Booking API', () => {
   let app: Express;
   let db: BetterSqlite3.Database;
+  let bookingNotificationCount = 0;
+  let cancellationNotificationCount = 0;
+  let halfSoldAlertCount = 0;
 
   beforeEach(() => {
     db = createDatabase(':memory:');
-    app = createApp(db, { jwtSecret: TEST_SECRET, seedDemoEvents: false });
+    bookingNotificationCount = 0;
+    cancellationNotificationCount = 0;
+    halfSoldAlertCount = 0;
+    app = createApp(db, {
+      jwtSecret: TEST_SECRET,
+      seedDemoEvents: false,
+      emailNotifications: {
+        sendRegistrationConfirmation: async () => true,
+        sendBookingConfirmation: async () => { bookingNotificationCount += 1; return true; },
+        sendBookingCancellation: async () => { cancellationNotificationCount += 1; return true; },
+        sendHalfSoldAlert: async () => { halfSoldAlertCount += 1; return true; },
+      },
+    });
   });
 
   afterEach(() => db.close());
@@ -68,6 +83,52 @@ describe('Event Ticket Booking API', () => {
     expect(response.status).toBe(201);
     expect(response.body.token).toEqual(expect.any(String));
     expect(response.body.user).toMatchObject({ email: 'avery@example.com', role: 'user' });
+    expect(response.body.confirmationEmailSent).toBe(true);
+  });
+
+  it('keeps registration successful when confirmation email delivery is unavailable', async () => {
+    app = createApp(db, {
+      jwtSecret: TEST_SECRET,
+      seedDemoEvents: false,
+      emailNotifications: {
+        sendRegistrationConfirmation: async () => false,
+        sendBookingConfirmation: async () => false,
+        sendBookingCancellation: async () => false,
+        sendHalfSoldAlert: async () => false,
+      },
+    });
+
+    const response = await request(app).post('/api/auth/register').send({
+      name: 'Avery Chen',
+      email: 'avery@example.com',
+      password: 'correct-horse-21',
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.confirmationEmailSent).toBe(false);
+    expect(response.body.user).toMatchObject({ email: 'avery@example.com', role: 'user' });
+  });
+
+  it('tracks event sales and sends a single admin alert when half the seats sell', async () => {
+    const adminToken = await createAdmin();
+    const event = await createEvent(adminToken, { seatsAvailable: 4 });
+    const guestToken = await register('guest@example.com');
+
+    for (const tickets of [1, 1, 1]) {
+      const response = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${guestToken}`)
+        .send({ tickets });
+      expect(response.status).toBe(201);
+    }
+
+    expect(bookingNotificationCount).toBe(3);
+    expect(halfSoldAlertCount).toBe(1);
+    const managed = await request(app)
+      .get('/api/events/manage')
+      .set('Authorization', `Bearer ${adminToken}`);
+    const trackedEvent = managed.body.events.find((item: { id: string }) => item.id === event.id);
+    expect(trackedEvent).toMatchObject({ totalSeats: 4, ticketsSold: 3, seatsAvailable: 1 });
   });
 
   it('rejects duplicate event codes with a clear conflict response', async () => {
@@ -204,6 +265,7 @@ describe('Event Ticket Booking API', () => {
       .set('Authorization', `Bearer ${guestToken}`);
     expect(cancellation.status).toBe(200);
     expect(cancellation.body.booking.status).toBe('cancelled');
+    expect(cancellationNotificationCount).toBe(1);
 
     const eventAfterCancellation = await request(app).get(`/api/events/${event.id}`);
     expect(eventAfterCancellation.body.event.seatsAvailable).toBe(3);

@@ -12,7 +12,8 @@ Screenshots for the discover page and organizer studio are not included in this 
 
 ### Attendees
 
-- Register and sign in with an email and password. Passwords are stored as bcrypt hashes, and authenticated routes use short-lived JWTs.
+- Register and sign in with an email and password. Passwords are stored as bcrypt hashes, authenticated routes use 30-day JWTs, and users receive email notifications after registration, booking, and cancellation when SMTP is configured.
+- Keep an email address saved on the device and stay signed in across visits.
 - Browse upcoming concerts, conferences, sports, theatre, and other events.
 - Search by event name, venue, or event code. Filter by category, date range, and ticket price.
 - Book one or more tickets while seats are available. Inventory is reduced in a SQLite transaction, and each booking keeps the ticket price charged at the time of booking.
@@ -22,7 +23,7 @@ Screenshots for the discover page and organizer studio are not included in this 
 
 - Create, update, and delete events. Event codes are unique, including when an existing event is updated.
 - Add seats to an event without changing its other details.
-- View upcoming event inventory and ticket prices in the organizer studio.
+- Track tickets sold, seats available, and event capacity in the organizer studio; receive an email alert when an event first reaches 50% sold.
 - Organizer access is granted only to accounts created from the server environment; public registration always creates an attendee account.
 
 ## Technology
@@ -77,6 +78,8 @@ Copy-Item backend/.env.example backend/.env
 
 Edit `backend/.env` and set `JWT_SECRET` to a private random value with at least 32 characters. To enable the organizer studio, also set both `ADMIN_EMAIL` and `ADMIN_PASSWORD`; the server creates the first admin on startup, or updates the password and promotes an existing account with that email. Use a password of at least 12 characters. Do not commit `.env`.
 
+To send registration, booking, cancellation, and half-sold notifications, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASS` in `backend/.env`; `MAIL_FROM` is optional and defaults to the SMTP user. Use port 587 with `SMTP_SECURE=false` for STARTTLS, or port 465 with `SMTP_SECURE=true`. Account creation and bookings still succeed if email delivery is unavailable.
+
 Then start the API:
 
 ```powershell
@@ -111,7 +114,7 @@ The app is available at `http://localhost:5173`, the API at `http://localhost:50
 
 ## Tests and build
 
-The backend tests use a fresh in-memory database for each integration test. They cover attendee registration, admin-only event management, event-code uniqueness, event filtering, booking totals and price snapshots, inventory limits, past-event booking, booking ownership, repeat cancellation, and seat restoration.
+The backend tests use a fresh in-memory database for each integration test. They cover attendee registration notifications, admin-only event management, event-code uniqueness, event filtering, booking totals and price snapshots, inventory limits, past-event booking, booking ownership, repeat cancellation, seat restoration, sold-ticket tracking, and the 50% admin alert.
 
 Run the suite and production builds:
 
@@ -128,7 +131,7 @@ npm run build
 
 | Check | Result |
 | --- | --- |
-| Backend unit and integration tests | 16 passed, 0 failed |
+| Backend unit and integration tests | 19 passed, 0 failed |
 | Backend TypeScript compile and migration copy | Passed |
 | Frontend TypeScript and Vite production build | Passed |
 
@@ -155,7 +158,7 @@ All request and response bodies use JSON. Authentication uses `Authorization: Be
 | `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel a confirmed booking before its event starts. |
 | `GET` | `/api/health` | Public | API health check. |
 
-Event creation and update use `eventCode`, `name`, `venue`, `category`, `startsAt` (ISO 8601), `ticketPrice`, and `seatsAvailable`. Price ranges are stored as integer cents. Booking and seat changes run in a transaction so a failed booking does not change inventory.
+Event creation and update use `eventCode`, `name`, `venue`, `category`, `startsAt` (ISO 8601), `ticketPrice`, and `seatsAvailable`. Event responses also include `totalSeats` and `ticketsSold` for the organizer studio. Price ranges are stored as integer cents. Booking and seat changes run in a transaction so a failed booking does not change inventory.
 
 ## My AI Usage
 

@@ -3,6 +3,7 @@ import cors from 'cors';
 import type { SqliteDatabase } from './config/database.js';
 import { AuthRepository } from './modules/auth/auth.repository.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import { SmtpEmailNotificationService, type EmailNotificationService } from './modules/notifications/notificationEmail.service.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { EventRepository } from './modules/events/event.repository.js';
 import { EventService } from './modules/events/event.service.js';
@@ -16,6 +17,7 @@ import { seedDemoEvents } from './modules/events/seedEvents.js';
 export interface AppOptions {
   jwtSecret?: string;
   seedDemoEvents?: boolean;
+  emailNotifications?: EmailNotificationService;
 }
 
 export function createApp(database: SqliteDatabase, options: AppOptions = {}): Express {
@@ -25,12 +27,17 @@ export function createApp(database: SqliteDatabase, options: AppOptions = {}): E
   }
   if (options.seedDemoEvents ?? true) seedDemoEvents(database);
 
+  const emailNotifications = options.emailNotifications ?? new SmtpEmailNotificationService();
   const authRepository = new AuthRepository(database);
-  const authService = new AuthService(authRepository, jwtSecret);
+  const authService = new AuthService(
+    authRepository,
+    jwtSecret,
+    emailNotifications,
+  );
   const eventRepository = new EventRepository(database);
   const eventService = new EventService(eventRepository);
   const bookingRepository = new BookingRepository(database);
-  const bookingService = new BookingService(database, bookingRepository, eventRepository);
+  const bookingService = new BookingService(database, bookingRepository, eventRepository, emailNotifications);
 
   const app = express();
   app.disable('x-powered-by');

@@ -21,3 +21,7 @@ export interface AuthResult {
   token: string;
   user: User;
 }
+
+export interface RegistrationResult extends AuthResult {
+  confirmationEmailSent: boolean;
+}

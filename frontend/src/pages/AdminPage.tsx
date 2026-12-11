@@ -179,16 +179,19 @@ export function AdminPage({ token }: AdminPageProps) {
         <section className="admin-events-panel">
           <div className="admin-panel-heading admin-events-heading"><div><div className="eyebrow">EVENT MANAGEMENT</div><h2>All events.</h2></div><span className="event-count-badge">{events.length.toString().padStart(2, '0')}</span></div>
           {loading ? <div className="booking-loading"><LoaderCircle size={20} className="spin" />Loading events…</div> : events.length === 0 ? <div className="admin-empty"><div className="empty-icon"><CalendarDays size={20} /></div><strong>A fresh calendar.</strong><span>Your first event will appear right here.</span></div> : <div className="admin-event-list">
-            {events.map((event) => <article className="admin-event-row" key={event.id}>
+            {events.map((event) => {
+              const soldPercent = event.totalSeats > 0 ? Math.min(100, Math.floor((event.ticketsSold / event.totalSeats) * 100)) : 0;
+              return <article className="admin-event-row" key={event.id}>
               <div className={`admin-event-date admin-event-date--${event.category}`}><strong>{new Date(event.startsAt).toLocaleDateString('en-IN', { day: '2-digit' })}</strong><span>{new Date(event.startsAt).toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</span></div>
-              <div className="admin-event-details"><span className="admin-event-type">{categoryNames[event.category]} <i>·</i> {event.eventCode}{Date.parse(event.startsAt) <= Date.now() && <><i>·</i> Past event</>}</span><h3>{event.name}</h3><div className="admin-event-meta"><span><MapPin size={13} />{event.venue}</span><span><Clock3 size={13} />{formatTime(event.startsAt)}</span></div><div className="admin-event-sales"><span><Ticket size={13} />{event.seatsAvailable.toLocaleString('en-IN')} available</span><span>{formatMoney(event.ticketPrice)} / ticket</span></div>
+              <div className="admin-event-details"><span className="admin-event-type">{categoryNames[event.category]} <i>·</i> {event.eventCode}{Date.parse(event.startsAt) <= Date.now() && <><i>·</i> Past event</>}</span><h3>{event.name}</h3><div className="admin-event-meta"><span><MapPin size={13} />{event.venue}</span><span><Clock3 size={13} />{formatTime(event.startsAt)}</span></div><div className="admin-event-sales"><span><Ticket size={13} />{event.ticketsSold.toLocaleString('en-IN')} / {event.totalSeats.toLocaleString('en-IN')} sold</span><span>{event.seatsAvailable.toLocaleString('en-IN')} available</span><span>{formatMoney(event.ticketPrice)} / ticket</span></div><div className="admin-sales-meter" role="progressbar" aria-label={`Tickets sold for ${event.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={soldPercent}><span style={{ width: `${soldPercent}%` }} /></div><span className={soldPercent >= 50 ? 'admin-sales-percent is-half-sold' : 'admin-sales-percent'}>{soldPercent}% sold{soldPercent >= 50 ? ' · admin alert threshold reached' : ''}</span>
                 <div className="admin-row-actions">
                   <div className="add-seats-control"><input aria-label={`Seats to add for ${event.name}`} type="number" min="1" max="1000000" step="1" placeholder="Seats" value={seatInputs[event.id] ?? ''} onChange={(e) => setSeatInputs((current) => ({ ...current, [event.id]: e.target.value }))} /><button disabled={busyId === event.id} onClick={() => void addSeats(event)}><PlusCircle size={14} />Add seats</button></div>
                   <button className="icon-button row-action" onClick={() => editEvent(event)} aria-label={`Edit ${event.name}`} title="Edit event"><Pencil size={14} /></button>
                   <button className="icon-button row-action row-action--danger" disabled={busyId === event.id} onClick={() => void deleteEvent(event)} aria-label={`Delete ${event.name}`} title="Delete event"><Trash2 size={14} /></button>
                 </div>
               </div>
-            </article>)}
+            </article>;
+            })}
           </div>}
           {!loading && events.length > 0 && <p className="admin-list-foot"><ArrowUpRight size={14} />Past events stay here for management; Discover shows upcoming events.</p>}
         </section>

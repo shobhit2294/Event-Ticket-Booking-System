@@ -249,10 +249,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .editor-step { color: #819187; font: 700 10px 'Manrope', sans-serif; }
 .editor-step i { margin: 0 3px; color: #c3c8c0; font-style: normal; }
 .admin-event-form { padding-top: 19px; display: flex; flex-direction: column; gap: 14px; }
-.admin-event-form label, .auth-form label { display: flex; flex-direction: column; gap: 7px; color: #68766d; font-size: 10px; font-weight: 700; }
-.admin-event-form input, .admin-event-form select, .auth-form input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #e4e4dc; border-radius: 8px; outline: none; color: #28362e; background: #fffefa; font-size: 11px; font-weight: 500; }
-.admin-event-form input:focus, .admin-event-form select:focus, .auth-form input:focus { border-color: #a8b6a4; box-shadow: 0 0 0 3px rgba(104, 131, 110, .08); }
-.admin-event-form input::placeholder, .auth-form input::placeholder { color: #b4b8b0; }
+.admin-event-form label, .auth-form label:not(.remember-email-option) { display: flex; flex-direction: column; gap: 7px; color: #68766d; font-size: 10px; font-weight: 700; }
+.admin-event-form input, .admin-event-form select, .auth-form input:not([type="checkbox"]) { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #e4e4dc; border-radius: 8px; outline: none; color: #28362e; background: #fffefa; font-size: 11px; font-weight: 500; }
+.admin-event-form input:focus, .admin-event-form select:focus, .auth-form input:not([type="checkbox"]):focus { border-color: #a8b6a4; box-shadow: 0 0 0 3px rgba(104, 131, 110, .08); }
+.admin-event-form input::placeholder, .auth-form input:not([type="checkbox"])::placeholder { color: #b4b8b0; }
 .admin-event-form select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 14 14'%3E%3Cpath stroke='%23747d76' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m3 5 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
 .form-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .editor-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 4px; }
@@ -278,6 +278,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .admin-event-meta, .admin-event-sales { display: flex; flex-wrap: wrap; gap: 13px; color: #858e86; font-size: 9px; }
 .admin-event-meta span, .admin-event-sales span { display: inline-flex; align-items: center; gap: 5px; }
 .admin-event-meta svg { color: #91a095; }
+.admin-sales-meter { height: 5px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: #e9eee6; }
+.admin-sales-meter span { height: 100%; display: block; border-radius: inherit; background: #809776; transition: width .25s ease; }
+.admin-sales-percent { display: block; margin-top: 4px; color: #858e86; font-size: 8px; }
+.admin-sales-percent.is-half-sold { color: #5d7656; font-weight: 800; }
 .admin-event-sales { margin-top: 6px; color: #637768; font-weight: 600; }
 .admin-row-actions { margin-top: 11px; display: flex; align-items: center; gap: 7px; }
 .add-seats-control { min-height: 29px; margin-right: auto; padding: 2px; display: flex; align-items: center; gap: 3px; border: 1px solid #e8e7df; border-radius: 7px; background: #fbfaf5; }
@@ -319,12 +323,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .auth-tab { border: 0; border-radius: 7px; color: #8a9289; background: transparent; font-size: 10px; font-weight: 700; }
 .auth-tab.is-active { color: #415548; background: #fffefa; box-shadow: 0 2px 5px rgba(30, 44, 35, .08); }
 .auth-form { display: flex; flex-direction: column; gap: 13px; }
-.auth-form input { min-height: 42px; }
+.auth-form input:not([type="checkbox"]) { min-height: 42px; }
+.auth-form label.remember-email-option { display: flex; flex-direction: row; align-items: center; gap: 8px; color: #68766d; cursor: pointer; font-size: 10px; font-weight: 600; }
+.auth-form label.remember-email-option input[type="checkbox"] { width: 14px; height: 14px; min-height: 14px; flex: 0 0 auto; margin: 0; padding: 0; accent-color: #526d5c; }
 .password-field { position: relative; }
 .password-field input { padding-right: 42px; }
 .password-toggle { position: absolute; top: 50%; right: 8px; width: 27px; height: 27px; display: grid; place-items: center; border: 0; border-radius: 6px; color: #8a938b; background: transparent; transform: translateY(-50%); }
 .password-toggle:hover { background: #f0efe9; }
 .form-error { padding: 9px 11px; border-radius: 7px; color: #8f5142; background: #f8ece7; font-size: 10px; line-height: 1.5; }
+.form-success { padding: 9px 11px; border-radius: 7px; color: #4c6954; background: #e8efe5; font-size: 10px; line-height: 1.5; }
 .auth-submit { width: 100%; min-height: 43px; margin-top: 3px; font-size: 11px; }
 .auth-footnote { margin: 15px 0 0; color: #9ca199; text-align: center; font-size: 8px; }
 .back-to-discover { margin: 18px auto 0; display: flex; align-items: center; gap: 5px; border: 0; color: #839086; background: transparent; font-size: 9px; }
