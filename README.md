@@ -225,7 +225,9 @@ Event creation and update use `eventCode`, `name`, `venue`, `category`, `startsA
 
 ## My AI Usage
 
-I used OpenAI Codex (ChatGPT) during this assessment to read the requirements, plan the module boundaries and API behaviors, review the backend and frontend, diagnose build issues, and prepare this documentation. I checked the requirements against the API and UI, then used the existing backend suite and production builds to review the implementation. The current run passed all 19 backend tests and both backend and frontend builds.
+I started by reading the assessment instructions and breaking them into smaller tasks for the backend, database, and frontend. I used OpenAI Codex (ChatGPT) to help me understand the requirements, plan the API, work through issues, and improve the event, booking, and admin screens.
 
-AI sped up code review and implementation, while I still needed to check edge cases such as overselling, price snapshots, cancellation ownership, and seat restoration. The exact, unedited AI chat exports required by the assessment are not included in this checkout. Add every exported session under `prompts/` before submission; a summary is not a substitute.
+When a feature was finished, I checked it against the instructions and used the backend tests and production builds to look for problems. The backend test suite passed all 19 tests, and both the backend and frontend builds completed successfully. Using AI helped me move through problems faster and consider cases like sold-out events, duplicate event codes, and cancelling another user's booking. I still reviewed the changes and checked that they matched the project requirements.
+
+The assessment asks me to include the complete, unedited AI chat history. I have not added those exports to this repository yet. Before submitting, I need to save every session under `prompts/`.
 
