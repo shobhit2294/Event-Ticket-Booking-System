@@ -25,8 +25,8 @@ export class AuthRepository {
         this.database.prepare('INSERT INTO users (id, name, email, password_hash, role) VALUES (?, ?, ?, ?, ?)').run(id, input.name, input.email, input.passwordHash, input.role ?? 'user');
         return this.findById(id);
     }
-    setRole(email, role) {
-        this.database.prepare('UPDATE users SET role = ? WHERE email = ?').run(role, email);
+    setAdminCredentials(email, passwordHash) {
+        this.database.prepare("UPDATE users SET role = 'admin', password_hash = ? WHERE email = ?").run(passwordHash, email);
     }
 }
 //# sourceMappingURL=auth.repository.js.map

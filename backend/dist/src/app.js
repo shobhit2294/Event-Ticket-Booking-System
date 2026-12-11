@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { AuthRepository } from './modules/auth/auth.repository.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import { SmtpEmailNotificationService } from './modules/notifications/notificationEmail.service.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { EventRepository } from './modules/events/event.repository.js';
 import { EventService } from './modules/events/event.service.js';
@@ -18,12 +19,13 @@ export function createApp(database, options = {}) {
     }
     if (options.seedDemoEvents ?? true)
         seedDemoEvents(database);
+    const emailNotifications = options.emailNotifications ?? new SmtpEmailNotificationService();
     const authRepository = new AuthRepository(database);
-    const authService = new AuthService(authRepository, jwtSecret);
+    const authService = new AuthService(authRepository, jwtSecret, emailNotifications);
     const eventRepository = new EventRepository(database);
     const eventService = new EventService(eventRepository);
     const bookingRepository = new BookingRepository(database);
-    const bookingService = new BookingService(database, bookingRepository, eventRepository);
+    const bookingService = new BookingService(database, bookingRepository, eventRepository, emailNotifications);
     const app = express();
     app.disable('x-powered-by');
     app.use(cors());

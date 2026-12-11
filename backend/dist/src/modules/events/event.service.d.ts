@@ -4,6 +4,7 @@ export declare class EventService {
     private readonly repository;
     constructor(repository: EventRepository);
     list(search?: EventSearch): EventItem[];
+    listAll(): EventItem[];
     getById(id: string): EventItem;
     create(input: EventInput): EventItem;
     update(id: string, input: EventInput): EventItem;

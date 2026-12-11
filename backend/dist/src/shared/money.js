@@ -1,7 +1,7 @@
 import { HttpError } from './errors.js';
 export function toCents(amount) {
-    if (!Number.isFinite(amount) || amount <= 0) {
-        throw new HttpError(400, 'Ticket price must be a positive amount.');
+    if (!Number.isFinite(amount) || amount < 0) {
+        throw new HttpError(400, 'Ticket price must be a nonnegative amount.');
     }
     const cents = Math.round((amount + Number.EPSILON) * 100);
     if (!Number.isSafeInteger(cents))

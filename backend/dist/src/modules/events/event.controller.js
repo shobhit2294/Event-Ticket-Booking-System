@@ -13,6 +13,16 @@ export function listEventsController(service) {
         }
     };
 }
+export function listManagedEventsController(service) {
+    return (_request, response, next) => {
+        try {
+            response.json({ events: service.listAll() });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+}
 export const searchEventsController = listEventsController;
 export function getEventController(service) {
     return (request, response, next) => {

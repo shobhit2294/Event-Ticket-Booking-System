@@ -1,7 +1,7 @@
 export function bookController(service) {
-    return (request, response, next) => {
+    return async (request, response, next) => {
         try {
-            const booking = service.book(request.user.id, String(request.params.id), request.body.tickets);
+            const booking = await service.book(request.user, String(request.params.id), request.body.tickets);
             response.status(201).json({ booking });
         }
         catch (error) {
@@ -15,9 +15,9 @@ export function listMyBookingsController(service) {
     };
 }
 export function cancelBookingController(service) {
-    return (request, response, next) => {
+    return async (request, response, next) => {
         try {
-            response.json({ booking: service.cancel(request.user.id, String(request.params.id)) });
+            response.json({ booking: await service.cancel(request.user, String(request.params.id)) });
         }
         catch (error) {
             next(error);

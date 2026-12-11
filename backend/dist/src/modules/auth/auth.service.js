@@ -1,12 +1,15 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { HttpError } from '../../shared/errors.js';
+import { SmtpEmailNotificationService } from '../notifications/notificationEmail.service.js';
 export class AuthService {
     repository;
     jwtSecret;
-    constructor(repository, jwtSecret) {
+    notifications;
+    constructor(repository, jwtSecret, notifications = new SmtpEmailNotificationService()) {
         this.repository = repository;
         this.jwtSecret = jwtSecret;
+        this.notifications = notifications;
     }
     async register(input) {
         const name = input.name.trim();
@@ -16,15 +19,23 @@ export class AuthService {
         if (this.repository.findByEmail(email))
             throw new HttpError(409, 'An account with this email already exists.');
         const passwordHash = await bcrypt.hash(input.password, 10);
+        let user;
         try {
-            const user = this.repository.createUser({ name, email, passwordHash });
-            return this.createAuthResult(user);
+            user = this.repository.createUser({ name, email, passwordHash });
         }
         catch (error) {
             if (isUniqueConstraint(error))
                 throw new HttpError(409, 'An account with this email already exists.');
             throw error;
         }
+        let confirmationEmailSent = false;
+        try {
+            confirmationEmailSent = await this.notifications.sendRegistrationConfirmation(user);
+        }
+        catch {
+            console.error('Registration confirmation email could not be sent. Check SMTP settings.');
+        }
+        return { ...this.createAuthResult(user), confirmationEmailSent };
     }
     async login(input) {
         const email = input.email.trim().toLowerCase();
@@ -48,7 +59,7 @@ export class AuthService {
         return this.repository.createUser({ name, email, passwordHash, role: 'admin' });
     }
     createAuthResult(user) {
-        const token = jwt.sign({}, this.jwtSecret, { subject: user.id, expiresIn: '8h' });
+        const token = jwt.sign({}, this.jwtSecret, { subject: user.id, expiresIn: '30d' });
         return { token, user };
     }
 }

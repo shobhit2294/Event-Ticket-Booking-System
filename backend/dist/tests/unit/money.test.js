@@ -7,8 +7,10 @@ describe('toCents', () => {
     it('avoids floating point rounding errors', () => {
         expect(toCents(19.99)).toBe(1999);
     });
-    it('rejects zero, negative, and non-finite prices', () => {
-        expect(() => toCents(0)).toThrow();
+    it('accepts free events', () => {
+        expect(toCents(0)).toBe(0);
+    });
+    it('rejects negative and non-finite prices', () => {
         expect(() => toCents(-2)).toThrow();
         expect(() => toCents(Number.NaN)).toThrow();
     });

@@ -13,5 +13,5 @@ export declare class AuthRepository {
         passwordHash: string;
         role?: UserRole;
     }): User;
-    setRole(email: string, role: UserRole): void;
+    setAdminCredentials(email: string, passwordHash: string): void;
 }

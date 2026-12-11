@@ -21,6 +21,8 @@ export interface EventSearch {
 export interface EventItem extends EventInput {
     id: string;
     ticketPriceCents: number;
+    totalSeats: number;
+    ticketsSold: number;
     createdAt: string;
 }
 export interface EventRow {
@@ -32,5 +34,7 @@ export interface EventRow {
     starts_at: string;
     ticket_price_cents: number;
     seats_available: number;
+    total_seats: number;
+    half_sold_notified: number;
     created_at: string;
 }

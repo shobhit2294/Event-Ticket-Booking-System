@@ -14,6 +14,9 @@ export class EventService {
         }
         return this.repository.listUpcoming(search);
     }
+    listAll() {
+        return this.repository.listAll();
+    }
     getById(id) {
         const event = this.repository.findById(id);
         if (!event)

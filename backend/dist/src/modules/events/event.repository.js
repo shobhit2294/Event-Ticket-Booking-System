@@ -12,6 +12,8 @@ function toEvent(row) {
         ticketPrice: fromCents(row.ticket_price_cents),
         ticketPriceCents: row.ticket_price_cents,
         seatsAvailable: row.seats_available,
+        totalSeats: row.total_seats,
+        ticketsSold: Math.max(0, row.total_seats - row.seats_available),
         createdAt: row.created_at,
     };
 }
@@ -24,20 +26,24 @@ export class EventRepository {
         const row = this.database.prepare('SELECT * FROM events WHERE id = ?').get(id);
         return row ? toEvent(row) : undefined;
     }
+    listAll() {
+        const rows = this.database.prepare('SELECT * FROM events ORDER BY starts_at ASC').all();
+        return rows.map(toEvent);
+    }
     listUpcoming(search = {}, now = new Date().toISOString()) {
         const conditions = ['starts_at > ?'];
         const values = [now];
         if (search.q) {
-            conditions.push('(name LIKE ? COLLATE NOCASE OR venue LIKE ? COLLATE NOCASE OR event_code LIKE ? COLLATE NOCASE)');
+            conditions.push("(name LIKE ? ESCAPE '\\' COLLATE NOCASE OR venue LIKE ? ESCAPE '\\' COLLATE NOCASE OR event_code LIKE ? ESCAPE '\\' COLLATE NOCASE)");
             const match = `%${escapeLike(search.q)}%`;
             values.push(match, match, match);
         }
         if (search.name) {
-            conditions.push('name LIKE ? COLLATE NOCASE');
+            conditions.push("name LIKE ? ESCAPE '\\' COLLATE NOCASE");
             values.push(`%${escapeLike(search.name)}%`);
         }
         if (search.venue) {
-            conditions.push('venue LIKE ? COLLATE NOCASE');
+            conditions.push("venue LIKE ? ESCAPE '\\' COLLATE NOCASE");
             values.push(`%${escapeLike(search.venue)}%`);
         }
         if (search.category) {
@@ -66,8 +72,8 @@ export class EventRepository {
     create(input) {
         const id = randomUUID();
         try {
-            this.database.prepare(`INSERT INTO events (id, event_code, name, venue, category, starts_at, ticket_price_cents, seats_available)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(id, input.eventCode, input.name, input.venue, input.category, new Date(input.startsAt).toISOString(), input.ticketPriceCents, input.seatsAvailable);
+            this.database.prepare(`INSERT INTO events (id, event_code, name, venue, category, starts_at, ticket_price_cents, seats_available, total_seats)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(id, input.eventCode, input.name, input.venue, input.category, new Date(input.startsAt).toISOString(), input.ticketPriceCents, input.seatsAvailable, input.seatsAvailable);
         }
         catch (error) {
             if (isUniqueConstraint(error))
@@ -79,7 +85,9 @@ export class EventRepository {
     update(id, input) {
         try {
             const result = this.database.prepare(`UPDATE events SET event_code = ?, name = ?, venue = ?, category = ?, starts_at = ?,
-         ticket_price_cents = ?, seats_available = ? WHERE id = ?`).run(input.eventCode, input.name, input.venue, input.category, new Date(input.startsAt).toISOString(), input.ticketPriceCents, input.seatsAvailable, id);
+         ticket_price_cents = ?, seats_available = ?,
+         total_seats = ? + COALESCE((SELECT SUM(tickets) FROM bookings WHERE event_id = ? AND status = 'confirmed'), 0),
+         half_sold_notified = 0 WHERE id = ?`).run(input.eventCode, input.name, input.venue, input.category, new Date(input.startsAt).toISOString(), input.ticketPriceCents, input.seatsAvailable, input.seatsAvailable, id, id);
             if (result.changes === 0)
                 throw new HttpError(404, 'Event not found.');
         }
@@ -106,10 +114,18 @@ export class EventRepository {
         }
     }
     addSeats(id, seats) {
-        const result = this.database.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(seats, id);
+        const result = this.database.prepare('UPDATE events SET seats_available = seats_available + ?, total_seats = total_seats + ?, half_sold_notified = 0 WHERE id = ?').run(seats, seats, id);
         if (result.changes === 0)
             throw new HttpError(404, 'Event not found.');
         return this.findById(id);
+    }
+    claimHalfSoldNotification(id) {
+        const result = this.database.prepare(`UPDATE events SET half_sold_notified = 1
+       WHERE id = ? AND half_sold_notified = 0 AND total_seats > 0 AND seats_available * 2 <= total_seats`).run(id);
+        return result.changes === 1;
+    }
+    resetHalfSoldNotification(id) {
+        this.database.prepare('UPDATE events SET half_sold_notified = 0 WHERE id = ?').run(id);
     }
     decrementSeats(id, tickets, now) {
         const result = this.database.prepare('UPDATE events SET seats_available = seats_available - ? WHERE id = ? AND seats_available >= ? AND starts_at > ?').run(tickets, id, tickets, now);

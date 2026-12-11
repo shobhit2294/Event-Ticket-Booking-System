@@ -12,13 +12,13 @@ if (password.length < 12)
 const database = createDatabase();
 try {
     const repository = new AuthRepository(database);
+    const passwordHash = await bcrypt.hash(password, 10);
     const existing = repository.findByEmail(email);
     if (existing) {
-        repository.setRole(email, 'admin');
-        console.log(`Promoted ${email} to administrator. The existing password is unchanged.`);
+        repository.setAdminCredentials(email, passwordHash);
+        console.log(`Updated administrator credentials for ${email}.`);
     }
     else {
-        const passwordHash = await bcrypt.hash(password, 10);
         repository.createUser({ name: 'Event Administrator', email, passwordHash, role: 'admin' });
         console.log(`Created administrator account for ${email}.`);
     }
