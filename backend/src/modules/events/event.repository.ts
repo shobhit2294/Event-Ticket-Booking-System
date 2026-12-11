@@ -27,6 +27,11 @@ export class EventRepository {
     return row ? toEvent(row) : undefined;
   }
 
+  listAll(): EventItem[] {
+    const rows = this.database.prepare('SELECT * FROM events ORDER BY starts_at ASC').all() as EventRow[];
+    return rows.map(toEvent);
+  }
+
   listUpcoming(search: EventSearch = {}, now = new Date().toISOString()): EventItem[] {
     const conditions = ['starts_at > ?'];
     const values: Array<string | number> = [now];

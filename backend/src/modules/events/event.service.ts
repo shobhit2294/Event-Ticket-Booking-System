@@ -16,6 +16,10 @@ export class EventService {
     return this.repository.listUpcoming(search);
   }
 
+  listAll(): EventItem[] {
+    return this.repository.listAll();
+  }
+
   getById(id: string): EventItem {
     const event = this.repository.findById(id);
     if (!event) throw new HttpError(404, 'Event not found.');

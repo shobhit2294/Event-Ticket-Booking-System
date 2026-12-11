@@ -91,6 +91,35 @@ describe('Event Ticket Booking API', () => {
     expect(response.body.message).toMatch(/event code/i);
   });
 
+  it('limits the management event list to admins and includes past events', async () => {
+    const guestToken = await register('guest@example.com');
+    const adminToken = await createAdmin();
+    await createEvent(adminToken, {
+      eventCode: 'PAST-2027',
+      startsAt: new Date(Date.now() - 60_000).toISOString(),
+    });
+    await createEvent(adminToken, { eventCode: 'NEXT-2027' });
+
+    const publicEvents = await request(app).get('/api/events');
+    expect(publicEvents.body.events.map((event: { eventCode: string }) => event.eventCode)).toEqual(['NEXT-2027']);
+
+    const unauthenticated = await request(app).get('/api/events/manage');
+    expect(unauthenticated.status).toBe(401);
+
+    const forbidden = await request(app)
+      .get('/api/events/manage')
+      .set('Authorization', `Bearer ${guestToken}`);
+    expect(forbidden.status).toBe(403);
+
+    const managedEvents = await request(app)
+      .get('/api/events/manage')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(managedEvents.status).toBe(200);
+    expect(managedEvents.body.events.map((event: { eventCode: string }) => event.eventCode)).toEqual([
+      'PAST-2027', 'NEXT-2027',
+    ]);
+  });
+
   it('restricts event management to admins and supports updates, seat additions, and deletion', async () => {
     const guestToken = await register('guest@example.com');
     const unauthorized = await request(app).post('/api/events').send({});

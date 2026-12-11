@@ -15,6 +15,16 @@ export function listEventsController(service: EventService): RequestHandler {
   };
 }
 
+export function listManagedEventsController(service: EventService): RequestHandler {
+  return (_request, response, next) => {
+    try {
+      response.json({ events: service.listAll() });
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
 export const searchEventsController = listEventsController;
 
 export function getEventController(service: EventService): RequestHandler {

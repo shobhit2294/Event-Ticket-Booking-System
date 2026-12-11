@@ -48,7 +48,7 @@ export function AdminPage({ token }: AdminPageProps) {
   const loadEvents = useCallback(async () => {
     setError('');
     try {
-      const result = await api<{ events: EventItem[] }>('/events', { token });
+      const result = await api<{ events: EventItem[] }>('/events/manage', { token });
       setEvents(result.events);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not load the event catalogue.');
@@ -177,11 +177,11 @@ export function AdminPage({ token }: AdminPageProps) {
         </section>
 
         <section className="admin-events-panel">
-          <div className="admin-panel-heading admin-events-heading"><div><div className="eyebrow">YOUR CALENDAR</div><h2>Coming together.</h2></div><span className="event-count-badge">{events.length.toString().padStart(2, '0')}</span></div>
+          <div className="admin-panel-heading admin-events-heading"><div><div className="eyebrow">EVENT MANAGEMENT</div><h2>All events.</h2></div><span className="event-count-badge">{events.length.toString().padStart(2, '0')}</span></div>
           {loading ? <div className="booking-loading"><LoaderCircle size={20} className="spin" />Loading events…</div> : events.length === 0 ? <div className="admin-empty"><div className="empty-icon"><CalendarDays size={20} /></div><strong>A fresh calendar.</strong><span>Your first event will appear right here.</span></div> : <div className="admin-event-list">
             {events.map((event) => <article className="admin-event-row" key={event.id}>
               <div className={`admin-event-date admin-event-date--${event.category}`}><strong>{new Date(event.startsAt).toLocaleDateString('en-IN', { day: '2-digit' })}</strong><span>{new Date(event.startsAt).toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</span></div>
-              <div className="admin-event-details"><span className="admin-event-type">{categoryNames[event.category]} <i>·</i> {event.eventCode}</span><h3>{event.name}</h3><div className="admin-event-meta"><span><MapPin size={13} />{event.venue}</span><span><Clock3 size={13} />{formatTime(event.startsAt)}</span></div><div className="admin-event-sales"><span><Ticket size={13} />{event.seatsAvailable.toLocaleString('en-IN')} available</span><span>{formatMoney(event.ticketPrice)} / ticket</span></div>
+              <div className="admin-event-details"><span className="admin-event-type">{categoryNames[event.category]} <i>·</i> {event.eventCode}{Date.parse(event.startsAt) <= Date.now() && <><i>·</i> Past event</>}</span><h3>{event.name}</h3><div className="admin-event-meta"><span><MapPin size={13} />{event.venue}</span><span><Clock3 size={13} />{formatTime(event.startsAt)}</span></div><div className="admin-event-sales"><span><Ticket size={13} />{event.seatsAvailable.toLocaleString('en-IN')} available</span><span>{formatMoney(event.ticketPrice)} / ticket</span></div>
                 <div className="admin-row-actions">
                   <div className="add-seats-control"><input aria-label={`Seats to add for ${event.name}`} type="number" min="1" max="1000000" step="1" placeholder="Seats" value={seatInputs[event.id] ?? ''} onChange={(e) => setSeatInputs((current) => ({ ...current, [event.id]: e.target.value }))} /><button disabled={busyId === event.id} onClick={() => void addSeats(event)}><PlusCircle size={14} />Add seats</button></div>
                   <button className="icon-button row-action" onClick={() => editEvent(event)} aria-label={`Edit ${event.name}`} title="Edit event"><Pencil size={14} /></button>
@@ -190,7 +190,7 @@ export function AdminPage({ token }: AdminPageProps) {
               </div>
             </article>)}
           </div>}
-          {!loading && events.length > 0 && <p className="admin-list-foot"><ArrowUpRight size={14} />Upcoming events are visible to everyone on Discover.</p>}
+          {!loading && events.length > 0 && <p className="admin-list-foot"><ArrowUpRight size={14} />Past events stay here for management; Discover shows upcoming events.</p>}
         </section>
       </div>
     </section>

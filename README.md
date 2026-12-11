@@ -128,7 +128,7 @@ npm run build
 
 | Check | Result |
 | --- | --- |
-| Backend unit and integration tests | 13 passed, 0 failed |
+| Backend unit and integration tests | 14 passed, 0 failed |
 | Backend TypeScript compile and migration copy | Passed |
 | Frontend TypeScript and Vite production build | Passed |
 
@@ -144,6 +144,7 @@ All request and response bodies use JSON. Authentication uses `Authorization: Be
 | `POST` | `/api/auth/login` | Public | Sign in and return a JWT. |
 | `GET` | `/api/events` | Public | List upcoming events. |
 | `GET` | `/api/events/search` | Public | Search with `q`, `name`, `venue`, `category`, `from`, `to`, `minPrice`, and `maxPrice` query parameters. |
+| `GET` | `/api/events/manage` | Admin | List all events, including past events, in the organizer studio. |
 | `GET` | `/api/events/:id` | Public | Read event details and current seat availability. |
 | `POST` | `/api/events` | Admin | Create an event. |
 | `PUT` | `/api/events/:id` | Admin | Update an event. |
